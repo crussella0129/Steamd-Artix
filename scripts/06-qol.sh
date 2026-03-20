@@ -54,14 +54,17 @@ ZRAM_EOF
     # Ensure the local service is enabled
     sudo rc-update add local default 2>/dev/null
 
-    # Activate now
-    sudo modprobe zram
-    echo lz4 | sudo tee /sys/block/zram0/comp_algorithm > /dev/null
-    echo 4G | sudo tee /sys/block/zram0/disksize > /dev/null
-    sudo mkswap /dev/zram0
-    sudo swapon -p 100 /dev/zram0
-
-    ok "Zram active and will persist across reboots."
+    # Activate now (skip if already active)
+    if swapon --show | grep -q /dev/zram0; then
+        ok "Zram already active, skipping activation."
+    else
+        sudo modprobe zram
+        echo lz4 | sudo tee /sys/block/zram0/comp_algorithm > /dev/null
+        echo 4G | sudo tee /sys/block/zram0/disksize > /dev/null
+        sudo mkswap /dev/zram0
+        sudo swapon -p 100 /dev/zram0
+        ok "Zram active and will persist across reboots."
+    fi
 fi
 
 # ── Firmware updates ─────────────────────────────────

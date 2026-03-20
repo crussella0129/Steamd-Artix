@@ -4,7 +4,7 @@
 
 # ── User ──────────────────────────────────────────────
 USERNAME="deck"
-HOSTNAME="steamdeck"
+DECK_HOSTNAME="steamdeck"
 
 # ── Locale / Timezone ────────────────────────────────
 TIMEZONE="America/New_York"

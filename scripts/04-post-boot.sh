@@ -41,7 +41,8 @@ sudo pacman-key --populate archlinux
 
 # ── Add Valve repos ──────────────────────────────────
 if ! grep -q "^\[jupiter\]" /etc/pacman.conf; then
-    info "Adding Valve jupiter/holo repos..."
+    warn "Adding Valve repos with SigLevel=Never (no signature verification)."
+    warn "These repos don't provide signed packages. MITM risk on untrusted networks."
     sudo tee -a /etc/pacman.conf > /dev/null << 'EOF'
 
 # Valve Steam Deck repos

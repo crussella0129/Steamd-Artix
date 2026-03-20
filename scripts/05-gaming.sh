@@ -15,12 +15,12 @@ if ! command -v "$AUR_HELPER" &>/dev/null; then
     info "Installing AUR helper: ${AUR_HELPER}..."
     sudo pacman -S --noconfirm --needed base-devel git
 
-    TMPDIR="$(mktemp -d)"
-    git clone "https://aur.archlinux.org/${AUR_HELPER}.git" "$TMPDIR/${AUR_HELPER}"
-    cd "$TMPDIR/${AUR_HELPER}"
+    AUR_TMPDIR="$(mktemp -d)"
+    git clone "https://aur.archlinux.org/${AUR_HELPER}.git" "$AUR_TMPDIR/${AUR_HELPER}"
+    cd "$AUR_TMPDIR/${AUR_HELPER}"
     makepkg -si --noconfirm
-    cd -
-    rm -rf "$TMPDIR"
+    cd /
+    rm -rf "$AUR_TMPDIR"
     ok "${AUR_HELPER} installed."
 else
     ok "${AUR_HELPER} already installed."

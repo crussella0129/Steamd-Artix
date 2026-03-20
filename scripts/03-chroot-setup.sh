@@ -28,12 +28,12 @@ echo "LANG=${LOCALE}" > /etc/locale.conf
 echo "KEYMAP=${KEYMAP}" > /etc/vconsole.conf
 
 # ── Hostname ──────────────────────────────────────────
-info "Setting hostname to ${HOSTNAME}..."
-echo "${HOSTNAME}" > /etc/hostname
+info "Setting hostname to ${DECK_HOSTNAME}..."
+echo "${DECK_HOSTNAME}" > /etc/hostname
 cat > /etc/hosts << EOF
 127.0.0.1   localhost
 ::1         localhost
-127.0.1.1   ${HOSTNAME}.localdomain ${HOSTNAME}
+127.0.1.1   ${DECK_HOSTNAME}.localdomain ${DECK_HOSTNAME}
 EOF
 
 # ── Root password ─────────────────────────────────────
@@ -43,7 +43,11 @@ passwd
 
 # ── User creation ─────────────────────────────────────
 info "Creating user '${USERNAME}'..."
-useradd -m -G wheel,audio,video,input,power -s /bin/bash "${USERNAME}"
+if id "${USERNAME}" &>/dev/null; then
+    warn "User '${USERNAME}' already exists, skipping creation."
+else
+    useradd -m -G wheel,audio,video,input,power -s /bin/bash "${USERNAME}"
+fi
 echo ""
 info "Set password for ${USERNAME}:"
 passwd "${USERNAME}"
