@@ -11,6 +11,9 @@ echo "=========================================="
 echo ""
 
 # ── Enable Arch repositories ─────────────────────────
+info "Syncing package database before first install..."
+sudo pacman -Sy
+
 info "Installing Arch repository support..."
 sudo pacman -S --noconfirm artix-archlinux-support
 
@@ -41,8 +44,10 @@ sudo pacman-key --populate archlinux
 
 # ── Add Valve repos ──────────────────────────────────
 if ! grep -q "^\[jupiter\]" /etc/pacman.conf; then
-    warn "Adding Valve repos with SigLevel=Never (no signature verification)."
-    warn "These repos don't provide signed packages. MITM risk on untrusted networks."
+    warn "Valve repos use SigLevel=Never (no package signature verification)."
+    warn "Packages from these repos cannot be cryptographically verified."
+    warn "Risk: a network attacker could serve malicious packages."
+    confirm "Add Valve jupiter/holo repos with SigLevel=Never?"
     sudo tee -a /etc/pacman.conf > /dev/null << 'EOF'
 
 # Valve Steam Deck repos

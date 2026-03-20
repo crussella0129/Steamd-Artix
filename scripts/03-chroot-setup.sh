@@ -53,7 +53,17 @@ info "Set password for ${USERNAME}:"
 passwd "${USERNAME}"
 
 # Enable sudo for wheel group (uncomment the line)
+# Try both common formats: with and without the extra :ALL
 sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
+sed -i 's/^# %wheel ALL=(ALL) ALL/%wheel ALL=(ALL) ALL/' /etc/sudoers
+
+# Validate sudoers — a broken file locks you out permanently
+if visudo -c -f /etc/sudoers > /dev/null 2>&1; then
+    ok "sudoers validated successfully."
+else
+    warn "sudoers validation FAILED. Fix manually with: EDITOR=nano visudo"
+    warn "Do NOT reboot until this is resolved or you will be locked out."
+fi
 
 # ── Enable services ──────────────────────────────────
 info "Enabling OpenRC services..."

@@ -32,3 +32,38 @@ CONFIG_FILE="${SCRIPT_DIR}/config.sh"
 [[ -f "$CONFIG_FILE" ]] || die "config.sh not found at ${CONFIG_FILE}"
 # shellcheck source=config.sh
 source "$CONFIG_FILE"
+
+# Validate config values
+validate_config() {
+    # Filesystem
+    case "$ROOT_FS" in
+        ext4|btrfs) ;;
+        *) die "ROOT_FS must be 'ext4' or 'btrfs', got '${ROOT_FS}'" ;;
+    esac
+
+    # AUR helper
+    case "$AUR_HELPER" in
+        yay|paru) ;;
+        *) die "AUR_HELPER must be 'yay' or 'paru', got '${AUR_HELPER}'" ;;
+    esac
+
+    # Username (POSIX portable username regex)
+    if [[ ! "$USERNAME" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+        die "USERNAME must be lowercase alphanumeric (got '${USERNAME}')"
+    fi
+    if [[ "$USERNAME" == "root" ]]; then
+        die "USERNAME cannot be 'root'"
+    fi
+
+    # Kernel
+    if [[ -z "$KERNEL" ]]; then
+        die "KERNEL cannot be empty in config.sh"
+    fi
+
+    # Disk sanity hint
+    if [[ "$DISK" != *nvme* ]]; then
+        warn "DISK is set to '${DISK}' which does not look like the Deck's NVMe."
+        warn "The Steam Deck's internal SSD is typically /dev/nvme0n1."
+    fi
+}
+validate_config
